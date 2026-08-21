@@ -26,6 +26,9 @@
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--dc-black); color: #fff; font-size: 10px; font-weight: 800; }
 .logo strong { font-size: 12px; letter-spacing: .15em; }
+.headerNav { display: flex; align-items: center; gap: 22px; }
+.headerNav a { padding: 9px 12px; border-radius: 999px; background: var(--dc-black); color: var(--dc-lime); font: 800 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; text-decoration: none; }
+.headerNav a:hover { background: var(--dc-orange); color: #fff; }
 .headerNote { color: var(--dc-muted); font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
 
 .hero {
@@ -114,6 +117,7 @@
   .header, .hero, .steps, .notice { width: min(100% - 30px, 1280px); }
   .header { height: 70px; }
   .headerNote { display: none; }
+  .headerNav { gap: 0; }
   .hero { padding: 66px 0 82px; }
   .hero h1 { font-size: 42px; }
   .installActions { flex-direction: column; }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BookmarkletInstaller } from "./BookmarkletInstaller";
 import styles from "./design-capture.module.css";
 
@@ -22,7 +23,10 @@ export default function DesignCapturePage() {
           <span aria-hidden="true">DC</span>
           <strong>DESIGN CAPTURE</strong>
         </a>
-        <span className={styles.headerNote}>BOOKMARKLET · LOCAL FIRST</span>
+        <nav className={styles.headerNav} aria-label="Design Capture">
+          <Link href="/design-capture/collection">COLLECTION / 05</Link>
+          <span className={styles.headerNote}>BOOKMARKLET · LOCAL FIRST</span>
+        </nav>
       </header>
 
       <section className={styles.hero}>
