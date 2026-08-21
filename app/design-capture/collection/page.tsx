@@ -90,7 +90,7 @@ export default function DesignCollectionPage() {
         </h1>
         <div className={styles.introMeta}>
           <p>ファーストビュー、配色、書体、構成のヒントをひとつの場所に記録しています。</p>
-          <Link href="/design-capture#install">自分でも収集する <span>↗</span></Link>
+          <Link href="/design-capture/workshop">工房でプロンプトを作る <span>↗</span></Link>
         </div>
       </section>
 
@@ -153,7 +153,7 @@ export default function DesignCollectionPage() {
           <p>NEXT CAPTURE</p>
           <h2>気になるサイトを見つけたら、<br />またここへ足していく。</h2>
         </div>
-        <Link href="/design-capture#install">ブックマークレットを使う ↗</Link>
+        <Link href="/design-capture/workshop">プロンプト工房を開く ↗</Link>
       </section>
 
       <footer className={styles.footer}>
