@@ -79,7 +79,10 @@ export default function DesignCollectionPage() {
           <span>DC</span>
           <strong>DESIGN CAPTURE</strong>
         </Link>
-        <p>COLLECTION / 2026.08.22</p>
+        <nav className={styles.headerNav} aria-label="Design Collection">
+          <Link href="/design-capture/dictionary">DICTIONARY</Link>
+          <p>COLLECTION / 2026.08.22</p>
+        </nav>
       </header>
 
       <section className={styles.intro}>

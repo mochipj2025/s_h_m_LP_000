@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { DESIGN_TERMS, DESIGN_TERMS_KEY } from "../dictionary/terms";
 import styles from "./workshop.module.css";
 
 type SiteType = "LP" | "SITE" | "PORTFOLIO";
 type Tone = "静かで上質" | "大胆で先鋭的" | "親しみやすい" | "信頼感が高い";
-type Draft = { projectName: string; siteType: SiteType; purpose: string; audience: string; cta: string; tone: Tone; sections: string; notes: string; selectedReferences: string[] };
+type Draft = { projectName: string; siteType: SiteType; purpose: string; audience: string; cta: string; tone: Tone; sections: string; notes: string; selectedReferences: string[]; selectedTerms: string[] };
 type CustomReference = { id: string; name: string; url: string; note: string };
 type SavedRecipe = { id: string; name: string; createdAt: string; draft: Draft; prompt: string };
 
@@ -17,7 +18,7 @@ const CUSTOM_REFERENCES_KEY = "design-foundry:references:v1";
 
 const defaultDraft: Draft = {
   projectName: "", siteType: "LP", purpose: "", audience: "", cta: "", tone: "静かで上質",
-  sections: "ファーストビュー、課題提起、価値・特徴、実績、お客様の声、FAQ、CTA", notes: "", selectedReferences: ["meoto"],
+  sections: "ファーストビュー、課題提起、価値・特徴、実績、お客様の声、FAQ、CTA", notes: "", selectedReferences: ["meoto"], selectedTerms: [],
 };
 
 const siteTypes: { id: SiteType; label: string; description: string }[] = [
@@ -39,6 +40,7 @@ function createPrompt(draft: Draft, customReferences: CustomReference[]) {
   const selected = references.filter((reference) => draft.selectedReferences.includes(reference.id)).map((reference) => `- ${reference.name}: ${reference.direction}`);
   const custom = customReferences.filter((reference) => draft.selectedReferences.includes(reference.id)).map((reference) => `- ${reference.name} (${reference.url}): ${reference.note || "画面構成とトーンを参考にする"}`);
   const referenceLines = [...selected, ...custom];
+  const vocabularyLines = DESIGN_TERMS.filter((term) => draft.selectedTerms.includes(term.id)).map((term) => `- ${term.name}（${term.japanese}）: ${term.prompt}`);
   const typeLabel = draft.siteType === "LP" ? "1ページ完結のランディングページ" : draft.siteType === "SITE" ? "複数ページのWebサイト" : "ポートフォリオサイト";
   return `# Webサイト制作プロンプト
 
@@ -58,6 +60,12 @@ function createPrompt(draft: Draft, customReferences: CustomReference[]) {
 ${referenceLines.length ? referenceLines.join("\n") : "- 特定の参考なし。目的に合う独自のビジュアルシステムを提案する。"}
 
 複数の参考を混ぜる場合は、各要素をそのまま足し合わせず、共通するリズム・余白・視線誘導・情報密度を整理し、ひとつの一貫したデザインルールに統合してください。
+
+## DESIGN VOCABULARY
+採用するデザイン用語と、今回の実装での意味:
+${vocabularyLines.length ? vocabularyLines.join("\n") : "- 指定なし。目的に合うデザイン原則を選び、採用理由を説明する。"}
+
+用語を表面的な装飾名として扱わず、情報設計、視線誘導、可読性、操作性にどう役立つかを示してください。流行表現を使う場合もアクセシビリティと性能を優先します。
 
 ## INFORMATION ARCHITECTURE
 必要な構成:
@@ -116,7 +124,9 @@ export function Workshop() {
 
   useEffect(() => {
     const storedDraft = safeParse<{ draft: Draft; prompt: string } | null>(localStorage.getItem(DRAFT_KEY), null);
-    if (storedDraft?.draft) setDraft({ ...defaultDraft, ...storedDraft.draft });
+    const selectedTerms = safeParse<string[]>(localStorage.getItem(DESIGN_TERMS_KEY), []);
+    if (storedDraft?.draft) setDraft({ ...defaultDraft, ...storedDraft.draft, selectedTerms: selectedTerms.length ? selectedTerms : storedDraft.draft.selectedTerms || [] });
+    else if (selectedTerms.length) setDraft((current) => ({ ...current, selectedTerms }));
     if (storedDraft?.prompt) setPrompt(storedDraft.prompt);
     setRecipes(safeParse(localStorage.getItem(RECIPES_KEY), []));
     setCustomReferences(safeParse(localStorage.getItem(CUSTOM_REFERENCES_KEY), []));
@@ -126,6 +136,7 @@ export function Workshop() {
   useEffect(() => { if (hydrated) { localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, prompt })); setStatus("この端末に保存済み"); } }, [draft, prompt, hydrated]);
   useEffect(() => { if (hydrated) localStorage.setItem(RECIPES_KEY, JSON.stringify(recipes)); }, [recipes, hydrated]);
   useEffect(() => { if (hydrated) localStorage.setItem(CUSTOM_REFERENCES_KEY, JSON.stringify(customReferences)); }, [customReferences, hydrated]);
+  useEffect(() => { if (hydrated) localStorage.setItem(DESIGN_TERMS_KEY, JSON.stringify(draft.selectedTerms)); }, [draft.selectedTerms, hydrated]);
 
   const allReferenceCount = useMemo(() => references.length + customReferences.length, [customReferences.length]);
   function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) { setStatus("保存中…"); setDraft((current) => ({ ...current, [key]: value })); }
@@ -137,6 +148,7 @@ export function Workshop() {
     updateDraft("selectedReferences", [...draft.selectedReferences, id]); setCustomInput({ name: "", url: "", note: "" }); setStatus("参考サイトをこの端末に追加しました");
   }
   function removeCustomReference(id: string) { setCustomReferences((current) => current.filter((reference) => reference.id !== id)); updateDraft("selectedReferences", draft.selectedReferences.filter((item) => item !== id)); }
+  function removeTerm(id: string) { updateDraft("selectedTerms", draft.selectedTerms.filter((item) => item !== id)); }
   function generatePrompt() { setPrompt(createPrompt(draft, customReferences)); setStatus("プロンプトを生成しました"); }
   async function copyPrompt() { const value = prompt || createPrompt(draft, customReferences); await navigator.clipboard.writeText(value); if (!prompt) setPrompt(value); setStatus("プロンプトをコピーしました"); }
   function downloadPrompt() {
@@ -151,13 +163,13 @@ export function Workshop() {
   }
   function loadRecipe(recipe: SavedRecipe) { setDraft(recipe.draft); setPrompt(recipe.prompt); setHistoryOpen(false); setStatus(`「${recipe.name}」を開きました`); }
   function deleteRecipe(id: string) { setRecipes((current) => current.filter((recipe) => recipe.id !== id)); setStatus("保存レシピを削除しました"); }
-  function resetDraft() { setDraft(defaultDraft); setPrompt(""); setStatus("新しいレシピを開始しました"); }
+  function resetDraft() { setDraft({ ...defaultDraft, selectedTerms: draft.selectedTerms }); setPrompt(""); setStatus("新しいレシピを開始しました"); }
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/design-capture" className={styles.brand}><span>DF</span><strong>DESIGN FOUNDRY</strong></Link>
-        <nav className={styles.headerLinks} aria-label="Design Foundry"><Link href="/design-capture/collection">COLLECTION</Link><button type="button" onClick={resetDraft}>＋ NEW</button></nav>
+        <nav className={styles.headerLinks} aria-label="Design Foundry"><Link href="/design-capture/dictionary">DICTIONARY</Link><Link href="/design-capture/collection">COLLECTION</Link><button type="button" onClick={resetDraft}>＋ NEW</button></nav>
         <div className={styles.localBadge}><i /> LOCAL STORAGE <b>この端末だけ</b></div>
       </header>
 
@@ -170,7 +182,7 @@ export function Workshop() {
       <section className={styles.workspace}>
         <aside className={styles.steps}>
           <p>RECIPE / {draft.projectName ? "EDITING" : "NEW"}</p>
-          <ol><li className={styles.active}><span>01</span>設計条件</li><li className={draft.selectedReferences.length ? styles.active : undefined}><span>02</span>参考デザイン</li><li className={prompt ? styles.active : undefined}><span>03</span>プロンプト</li></ol>
+          <ol><li className={styles.active}><span>01</span>設計条件</li><li className={draft.selectedReferences.length ? styles.active : undefined}><span>02</span>参考デザイン</li><li className={draft.selectedTerms.length ? styles.active : undefined}><span>03</span>デザイン用語</li><li className={prompt ? styles.active : undefined}><span>04</span>プロンプト</li></ol>
           <small>{status}<br />サーバーには送信されません。</small>
         </aside>
 
@@ -207,10 +219,20 @@ export function Workshop() {
             <label className={styles.field}>参考にしたい点<input value={customInput.note} onChange={(event) => setCustomInput({ ...customInput, note: event.target.value })} placeholder="余白、配色、動きなど" /></label>
             <button type="button" onClick={addCustomReference}>端末に追加</button>
           </div></details>
+
+          <div className={styles.sectionHead}><span>03</span><div><p>DESIGN VOCABULARY / {draft.selectedTerms.length} SELECTED</p><h2>使う設計言語</h2></div></div>
+          <div className={styles.vocabularyBox}>
+            {draft.selectedTerms.length ? <div className={styles.termTags}>{draft.selectedTerms.map((id) => {
+              const term = DESIGN_TERMS.find((item) => item.id === id);
+              if (!term) return null;
+              return <button type="button" key={id} onClick={() => removeTerm(id)} title="工房から外す"><strong>{term.name}</strong><span>{term.japanese}</span><i>×</i></button>;
+            })}</div> : <p>まだ用語が選ばれていません。辞書から使いたい設計表現を追加してください。</p>}
+            <Link href="/design-capture/dictionary">デザイン辞書から選ぶ <span>→</span></Link>
+          </div>
         </div>
 
         <aside className={styles.output}>
-          <div className={styles.outputHead}><span>03 / OUTPUT</span><button type="button" onClick={() => setHistoryOpen((open) => !open)}>履歴 {recipes.length}</button></div>
+          <div className={styles.outputHead}><span>04 / OUTPUT</span><button type="button" onClick={() => setHistoryOpen((open) => !open)}>履歴 {recipes.length}</button></div>
           {historyOpen && <div className={styles.history}><div><strong>LOCAL RECIPES</strong><button type="button" onClick={() => setHistoryOpen(false)}>閉じる</button></div>{recipes.length === 0 ? <p>保存したレシピはまだありません。</p> : recipes.map((recipe) => <article key={recipe.id}><button type="button" onClick={() => loadRecipe(recipe)}><strong>{recipe.name}</strong><small>{new Date(recipe.createdAt).toLocaleDateString("ja-JP")}</small></button><button type="button" onClick={() => deleteRecipe(recipe.id)} aria-label={`${recipe.name}を削除`}>×</button></article>)}</div>}
           <p className={styles.outputLabel}>GENERATED PROMPT</p>
           <h2>{prompt ? "実装まで進められる、制作レシピ。" : <>条件を入力すると、<br />制作プロンプトになります。</>}</h2>

@@ -118,6 +118,8 @@
   .header { height: 70px; }
   .headerNote { display: none; }
   .headerNav { gap: 0; }
+  .headerNav a { padding-inline: 9px; }
+  .headerNav a:nth-of-type(3) { display: none; }
   .hero { padding: 66px 0 82px; }
   .hero h1 { font-size: 42px; }
   .installActions { flex-direction: column; }
