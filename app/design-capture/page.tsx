@@ -24,6 +24,7 @@ export default function DesignCapturePage() {
           <strong>DESIGN CAPTURE</strong>
         </a>
         <nav className={styles.headerNav} aria-label="Design Capture">
+          <Link href="/design-capture/presets">PRESETS</Link>
           <Link href="/design-capture/dictionary">DICTIONARY</Link>
           <Link href="/design-capture/workshop">FOUNDRY</Link>
           <Link href="/design-capture/collection">COLLECTION / 05</Link>

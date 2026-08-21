@@ -27,6 +27,12 @@
 .steps small { display:block; margin-top:48px; color:#8b918e; font-size:9px; line-height:1.7; }
 .formArea { padding:38px clamp(28px,4vw,62px) 70px; }
 .formArea>.sectionHead:not(:first-child) { margin-top:62px; }
+.presetBanner { margin:-5px 0 20px; padding:13px 14px; display:flex; align-items:center; justify-content:space-between; border:1px solid #cfd6a2; border-radius:10px; background:#f3f7d8; }
+.presetBanner>div { display:grid; grid-template-columns:auto auto; align-items:baseline; gap:3px 9px; }
+.presetBanner span { grid-column:1/-1; color:#89925a; font:800 7px/1 ui-monospace,monospace; letter-spacing:.1em; }
+.presetBanner strong { font-size:11px; }
+.presetBanner small { color:#7b837f; font:700 8px/1 ui-monospace,monospace; }
+.presetBanner>a { color:var(--ink); font-size:9px; font-weight:800; text-decoration:none; }
 .sectionHead { margin:0 0 24px; display:flex; align-items:flex-start; gap:13px; }
 .sectionHead>span { width:27px; height:27px; display:grid; place-items:center; border-radius:50%; background:var(--orange); color:#fff; font:800 8px/1 ui-monospace,monospace; }
 .sectionHead p { margin:0 0 7px; color:#8b918e; font:800 8px/1 ui-monospace,monospace; letter-spacing:.13em; }

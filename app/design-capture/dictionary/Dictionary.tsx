@@ -50,7 +50,7 @@ export function Dictionary() {
   return <main className={styles.page}>
     <header className={styles.header}>
       <Link href="/design-capture" className={styles.brand}><span>DD</span><strong>DESIGN DICTIONARY</strong></Link>
-      <nav className={styles.headerNav} aria-label="Design Dictionary"><Link href="/design-capture/collection">COLLECTION</Link><Link href="/design-capture/workshop">FOUNDRY ↗</Link></nav>
+      <nav className={styles.headerNav} aria-label="Design Dictionary"><Link href="/design-capture/presets">PRESETS</Link><Link href="/design-capture/collection">COLLECTION</Link><Link href="/design-capture/workshop">FOUNDRY ↗</Link></nav>
       <p>50 TERMS / LOCAL TAGS</p>
     </header>
 

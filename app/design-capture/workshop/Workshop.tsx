@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DESIGN_TERMS, DESIGN_TERMS_KEY } from "../dictionary/terms";
+import { DESIGN_PRESETS, PENDING_PRESET_KEY } from "../presets/preset-data";
 import styles from "./workshop.module.css";
 
 type SiteType = "LP" | "SITE" | "PORTFOLIO";
 type Tone = "静かで上質" | "大胆で先鋭的" | "親しみやすい" | "信頼感が高い";
-type Draft = { projectName: string; siteType: SiteType; purpose: string; audience: string; cta: string; tone: Tone; sections: string; notes: string; selectedReferences: string[]; selectedTerms: string[] };
+type Draft = { projectName: string; siteType: SiteType; purpose: string; audience: string; cta: string; tone: Tone; sections: string; notes: string; selectedReferences: string[]; selectedTerms: string[]; presetId: string };
 type CustomReference = { id: string; name: string; url: string; note: string };
 type SavedRecipe = { id: string; name: string; createdAt: string; draft: Draft; prompt: string };
 
@@ -18,7 +19,7 @@ const CUSTOM_REFERENCES_KEY = "design-foundry:references:v1";
 
 const defaultDraft: Draft = {
   projectName: "", siteType: "LP", purpose: "", audience: "", cta: "", tone: "静かで上質",
-  sections: "ファーストビュー、課題提起、価値・特徴、実績、お客様の声、FAQ、CTA", notes: "", selectedReferences: ["meoto"], selectedTerms: [],
+  sections: "ファーストビュー、課題提起、価値・特徴、実績、お客様の声、FAQ、CTA", notes: "", selectedReferences: ["meoto"], selectedTerms: [], presetId: "",
 };
 
 const siteTypes: { id: SiteType; label: string; description: string }[] = [
@@ -37,6 +38,7 @@ const references = [
 ];
 
 function createPrompt(draft: Draft, customReferences: CustomReference[]) {
+  const preset = DESIGN_PRESETS.find((item) => item.id === draft.presetId);
   const selected = references.filter((reference) => draft.selectedReferences.includes(reference.id)).map((reference) => `- ${reference.name}: ${reference.direction}`);
   const custom = customReferences.filter((reference) => draft.selectedReferences.includes(reference.id)).map((reference) => `- ${reference.name} (${reference.url}): ${reference.note || "画面構成とトーンを参考にする"}`);
   const referenceLines = [...selected, ...custom];
@@ -54,6 +56,9 @@ function createPrompt(draft: Draft, customReferences: CustomReference[]) {
 - ターゲット: ${draft.audience || "想定ユーザーを仮説として定義する"}
 - 最重要CTA: ${draft.cta || "目的に合う主要CTAを提案する"}
 - 目指す印象: ${draft.tone}
+
+## STARTING PRESET
+${preset ? `- プリセット: ${preset.name}（${preset.japanese}）\n- コンセプト: ${preset.description}\n- 基本パレット: ${preset.palette.join(" / ")}` : "- プリセット指定なし。入力条件から独自のコンセプトを設計する。"}
 
 ## DESIGN REFERENCES
 以下はコピー元ではなく、設計思想を抽出するための参考です。
@@ -94,6 +99,22 @@ ${draft.sections || "目的達成に必要なセクション構成を提案す�
 - ダミーの英語ではなく、このプロジェクトに合う具体的な日本語コピーを作成する
 - デスクトップとモバイルの両方で、余白・改行・画像トリミングを目視確認する
 
+## IMAGE GENERATION WORKFLOW
+サイト実装と並行して、利用可能な画像生成ツールで必要素材を制作してください。デザイン方針が固まった時点で画像生成を開始し、レイアウト実装を待たせないように進めます。
+
+アートディレクション:
+${preset?.imageDirection || "サイトの目的、ターゲット、配色に合う一貫した写真・図版スタイルを定義する。過度に汎用的なストックフォト表現を避ける。"}
+
+生成する素材:
+${preset ? preset.imageAssets.map((asset, index) => `${index + 1}. ${asset.role} / ${asset.ratio}\n   Prompt: ${asset.prompt}`).join("\n") : "1. hero / 16:9\n   Prompt: プロジェクトの価値を象徴するメインビジュアル。サイトのトーンと配色に合わせ、文字やロゴを画像へ含めない。\n2. supporting image / 4:3\n   Prompt: サービスの利用場面またはブランドの背景を伝える補助ビジュアル。メイン画像と同じ光、色、質感で統一する。"}
+
+画像生成時のルール:
+- 画像内に文字、ロゴ、UI、ウォーターマークを生成しない
+- 同じシリーズでは光、色温度、レンズ感、質感を統一する
+- 生成後に破綻、不要な文字、手指、顔、商品形状を目視確認し、問題があれば再生成する
+- 完成画像を意味のわかるファイル名でpublic配下へ保存し、適切なaltとサイズを設定する
+- 画像生成ツールが使えない場合は、必要なプロンプト一覧と配置先を残し、比率を保つプレースホルダーで実装を継続する
+
 ## ADDITIONAL NOTES
 ${draft.notes || "特になし。目的から必要な判断を補い、仮定した点を明示する。"}
 
@@ -121,13 +142,25 @@ export function Workshop() {
   const [hydrated, setHydrated] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [status, setStatus] = useState("入力内容を自動保存します");
+  const didHydrate = useRef(false);
 
   useEffect(() => {
+    if (didHydrate.current) return;
+    didHydrate.current = true;
     const storedDraft = safeParse<{ draft: Draft; prompt: string } | null>(localStorage.getItem(DRAFT_KEY), null);
     const selectedTerms = safeParse<string[]>(localStorage.getItem(DESIGN_TERMS_KEY), []);
-    if (storedDraft?.draft) setDraft({ ...defaultDraft, ...storedDraft.draft, selectedTerms: selectedTerms.length ? selectedTerms : storedDraft.draft.selectedTerms || [] });
-    else if (selectedTerms.length) setDraft((current) => ({ ...current, selectedTerms }));
-    if (storedDraft?.prompt) setPrompt(storedDraft.prompt);
+    const pendingPresetId = localStorage.getItem(PENDING_PRESET_KEY);
+    const pendingPreset = DESIGN_PRESETS.find((preset) => preset.id === pendingPresetId);
+    const restored = storedDraft?.draft ? { ...defaultDraft, ...storedDraft.draft, selectedTerms: selectedTerms.length ? selectedTerms : storedDraft.draft.selectedTerms || [] } : { ...defaultDraft, selectedTerms };
+    if (pendingPreset) {
+      setDraft({ ...restored, projectName:"", presetId:pendingPreset.id, siteType:pendingPreset.siteType, purpose:pendingPreset.purpose, cta:pendingPreset.cta, tone:pendingPreset.tone, sections:pendingPreset.sections, selectedReferences:pendingPreset.referenceIds, selectedTerms:pendingPreset.termIds });
+      setPrompt("");
+      localStorage.removeItem(PENDING_PRESET_KEY);
+      setStatus(`${pendingPreset.japanese}を読み込みました`);
+    } else {
+      setDraft(restored);
+      if (storedDraft?.prompt) setPrompt(storedDraft.prompt);
+    }
     setRecipes(safeParse(localStorage.getItem(RECIPES_KEY), []));
     setCustomReferences(safeParse(localStorage.getItem(CUSTOM_REFERENCES_KEY), []));
     setHydrated(true);
@@ -169,7 +202,7 @@ export function Workshop() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/design-capture" className={styles.brand}><span>DF</span><strong>DESIGN FOUNDRY</strong></Link>
-        <nav className={styles.headerLinks} aria-label="Design Foundry"><Link href="/design-capture/dictionary">DICTIONARY</Link><Link href="/design-capture/collection">COLLECTION</Link><button type="button" onClick={resetDraft}>＋ NEW</button></nav>
+        <nav className={styles.headerLinks} aria-label="Design Foundry"><Link href="/design-capture/presets">PRESETS</Link><Link href="/design-capture/dictionary">DICTIONARY</Link><Link href="/design-capture/collection">COLLECTION</Link><button type="button" onClick={resetDraft}>＋ NEW</button></nav>
         <div className={styles.localBadge}><i /> LOCAL STORAGE <b>この端末だけ</b></div>
       </header>
 
@@ -188,6 +221,7 @@ export function Workshop() {
 
         <div className={styles.formArea}>
           <div className={styles.sectionHead}><span>01</span><div><p>PROJECT BRIEF</p><h2>何をつくりますか？</h2></div></div>
+          {draft.presetId && (()=>{const preset=DESIGN_PRESETS.find((item)=>item.id===draft.presetId);return preset?<div className={styles.presetBanner}><div><span>STARTING PRESET</span><strong>{preset.japanese}</strong><small>{preset.name}</small></div><Link href="/design-capture/presets">変更する →</Link></div>:null;})()}
           <label className={styles.field}>プロジェクト名<input value={draft.projectName} onChange={(event) => updateDraft("projectName", event.target.value)} placeholder="例：Mochi Labo 新サービス" /></label>
           <div className={styles.typeChoices}>{siteTypes.map((type) => <button className={draft.siteType === type.id ? styles.selected : undefined} type="button" key={type.id} onClick={() => updateDraft("siteType", type.id)}>{type.label}<span>{type.description}</span></button>)}</div>
           <label className={styles.field}>サイトの目的<input value={draft.purpose} onChange={(event) => updateDraft("purpose", event.target.value)} placeholder="例：新サービスの無料相談を増やす" /></label>
