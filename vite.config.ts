@@ -16,8 +16,12 @@ export default defineConfig(async () => {
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         config: {
+          name: "design-foundry",
           main: "./worker/index.ts",
+          compatibility_date: "2026-08-22",
           compatibility_flags: ["nodejs_compat"],
+          assets: { binding: "ASSETS" },
+          observability: { enabled: true, head_sampling_rate: 1 },
         },
       }),
     ],

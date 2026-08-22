@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { DESIGN_TERMS, DESIGN_TERMS_KEY } from "../dictionary/terms";
 import { DESIGN_PRESETS, PENDING_PRESET_KEY } from "../presets/preset-data";
 import styles from "./workshop.module.css";
@@ -12,6 +13,7 @@ type Tone = "静かで上質" | "大胆で先鋭的" | "親しみやすい" | "�
 type Draft = { projectName: string; siteType: SiteType; purpose: string; audience: string; cta: string; tone: Tone; sections: string; notes: string; selectedReferences: string[]; selectedTerms: string[]; presetId: string };
 type CustomReference = { id: string; name: string; url: string; note: string };
 type SavedRecipe = { id: string; name: string; createdAt: string; draft: Draft; prompt: string };
+type FoundryBackup = { version: 1; exportedAt: string; draft: Draft; prompt: string; recipes: SavedRecipe[]; customReferences: CustomReference[] };
 
 const DRAFT_KEY = "design-foundry:draft:v1";
 const RECIPES_KEY = "design-foundry:recipes:v1";
@@ -143,6 +145,7 @@ export function Workshop() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [status, setStatus] = useState("入力内容を自動保存します");
   const didHydrate = useRef(false);
+  const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (didHydrate.current) return;
@@ -188,6 +191,34 @@ export function Workshop() {
     const value = prompt || createPrompt(draft, customReferences); if (!prompt) setPrompt(value);
     const url = URL.createObjectURL(new Blob([value], { type: "text/markdown;charset=utf-8" })); const anchor = document.createElement("a");
     anchor.href = url; anchor.download = `${draft.projectName.trim() || "design-prompt"}.md`; anchor.click(); URL.revokeObjectURL(url); setStatus("Markdownで保存しました");
+  }
+  function exportBackup() {
+    const backup: FoundryBackup = { version: 1, exportedAt: new Date().toISOString(), draft, prompt, recipes, customReferences };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `design-foundry-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setStatus("全データを書き出しました");
+  }
+  async function importBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 2_000_000) { setStatus("バックアップは2MB以下にしてください"); return; }
+    try {
+      const value = JSON.parse(await file.text()) as Partial<FoundryBackup>;
+      if (value.version !== 1 || !value.draft || !Array.isArray(value.recipes) || !Array.isArray(value.customReferences)) throw new Error("invalid backup");
+      const restoredDraft = { ...defaultDraft, ...value.draft, selectedReferences: Array.isArray(value.draft.selectedReferences) ? value.draft.selectedReferences : [], selectedTerms: Array.isArray(value.draft.selectedTerms) ? value.draft.selectedTerms : [] };
+      setDraft(restoredDraft);
+      setPrompt(typeof value.prompt === "string" ? value.prompt : "");
+      setRecipes(value.recipes.slice(0, 30));
+      setCustomReferences(value.customReferences);
+      setStatus("バックアップをこの端末に読み込みました");
+    } catch {
+      setStatus("Design Foundryのバックアップを選んでください");
+    }
   }
   function saveRecipe() {
     const value = prompt || createPrompt(draft, customReferences);
@@ -273,6 +304,11 @@ export function Workshop() {
           {prompt ? <pre className={styles.promptResult}>{prompt}</pre> : <div className={styles.promptPreview}><p><b>ROLE</b><br />ブランド設計・情報設計・UI/UX・実装を担当するWebデザイナー</p><p><b>DESIGN REFERENCES</b><br />参考から設計原則を抽出し、独自のルールへ翻訳</p><p><b>DELIVERABLES</b><br />コンセプト、構成、デザイントークン、完成コード、QA</p></div>}
           <button className={styles.generate} type="button" onClick={generatePrompt}>{prompt ? "最新の条件で再生成" : "プロンプトを生成する"}<span>→</span></button>
           <div className={styles.outputActions}><button type="button" onClick={copyPrompt}>コピー</button><button type="button" onClick={downloadPrompt}>.md保存</button><button type="button" onClick={saveRecipe}>レシピ保存</button></div>
+          <div className={styles.backupActions}>
+            <button type="button" onClick={exportBackup}>全データを書出</button>
+            <button type="button" onClick={() => backupInput.current?.click()}>バックアップ読込</button>
+            <input ref={backupInput} type="file" accept="application/json,.json" onChange={importBackup} aria-label="Design Foundryのバックアップを読み込む" />
+          </div>
           <p className={styles.saveStatus}><i /> {status}</p>
         </aside>
       </section>

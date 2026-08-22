@@ -112,6 +112,10 @@
 .outputActions { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:7px; }
 .outputActions button { min-height:38px; border:1px solid #3f4843; border-radius:8px; background:transparent; color:#aeb7b2; font-size:9px; font-weight:750; cursor:pointer; }
 .outputActions button:hover { border-color:var(--acid); color:var(--acid); }
+.backupActions { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid #343b37; }
+.backupActions button { min-height:38px; border:1px dashed #4a554f; border-radius:8px; background:transparent; color:#8f9993; font-size:8px; font-weight:750; cursor:pointer; }
+.backupActions button:hover { border-color:var(--acid); color:var(--acid); }
+.backupActions input { display:none; }
 .saveStatus { display:flex; align-items:center; gap:8px; margin:18px 0 0; color:#7f8983; font-size:8px; }
 .saveStatus i { width:6px; height:6px; border-radius:50%; background:#56a66a; }
 @media(max-width:1000px){.workspace{grid-template-columns:160px 1fr}.output{position:relative;grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.promptPreview{height:220px}.output{padding-inline:max(28px,calc((100vw - 760px)/2))}.addReferenceFields{grid-template-columns:1fr 1fr}.addReferenceFields>button{align-self:end}}
