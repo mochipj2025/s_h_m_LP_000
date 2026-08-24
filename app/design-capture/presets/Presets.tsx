@@ -62,7 +62,7 @@ export function Presets(){
         <button className={styles.visualButton} type="button" onClick={()=>setPreview(preset)} aria-label={`${preset.japanese}の見本を開く`}><PresetVisual preset={preset}/><span>画像生成 {preset.imageAssets.length}点</span></button>
         <div className={styles.cardBody}><span>{String(index).padStart(2,"0")} / {preset.category}</span><h2>{preset.name}</h2><h3>{preset.japanese}</h3><p>{preset.description}</p>
           <div className={styles.meta}><span>{preset.siteType}</span><span>{preset.termIds.length} design tags</span><span>{preset.imageAssets.length} image prompts</span></div>
-          <div className={styles.actions}><button type="button" onClick={()=>setPreview(preset)}>見本ページを見る</button><button type="button" onClick={()=>start(preset)}>これで始める →</button></div>
+          <div className={styles.actions}><Link href={`/design-capture/samples/${preset.sampleId}`}>見本ページを見る</Link><button type="button" onClick={()=>start(preset)}>これで始める →</button></div>
         </div>
       </article>;
     })}</section>

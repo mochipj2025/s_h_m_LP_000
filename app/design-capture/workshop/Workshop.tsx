@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { DESIGN_TERMS, DESIGN_TERMS_KEY } from "../dictionary/terms";
 import { DESIGN_PRESETS, PENDING_PRESET_KEY } from "../presets/preset-data";
+import { SAMPLE_REFERENCES } from "../samples/sample-data";
+import { SampleThumbnail } from "../samples/SampleThumbnail";
 import styles from "./workshop.module.css";
 
 type SiteType = "LP" | "SITE" | "PORTFOLIO";
@@ -21,7 +22,7 @@ const CUSTOM_REFERENCES_KEY = "design-foundry:references:v1";
 
 const defaultDraft: Draft = {
   projectName: "", siteType: "LP", purpose: "", audience: "", cta: "", tone: "静かで上質",
-  sections: "ファーストビュー、課題提起、価値・特徴、実績、お客様の声、FAQ、CTA", notes: "", selectedReferences: ["meoto"], selectedTerms: [], presetId: "",
+  sections: "ファーストビュー、課題提起、価値・特徴、実績、お客様の声、FAQ、CTA", notes: "", selectedReferences: ["kasane"], selectedTerms: [], presetId: "",
 };
 
 const siteTypes: { id: SiteType; label: string; description: string }[] = [
@@ -31,13 +32,9 @@ const siteTypes: { id: SiteType; label: string; description: string }[] = [
 ];
 const tones: Tone[] = ["静かで上質", "大胆で先鋭的", "親しみやすい", "信頼感が高い"];
 
-const references = [
-  { id: "meoto", name: "Meoto", image: "/design-collection/meoto.png", tag: "静謐 / 和 / 写真", direction: "画面いっぱいの写真、縦組み、明朝体、たっぷりした余白による静かな情緒" },
-  { id: "indigo", name: "Indigo", image: "/design-collection/indigo-laboratory.png", tag: "映像 / 黒 / 大胆", direction: "黒い背景、全画面映像、巨大なロゴ、物語を選ばせるタイポグラフィ中心の導線" },
-  { id: "haoqi", name: "HAOQI", image: "/design-collection/haoqi.jpg", tag: "グリッド / 3D / 遊び", direction: "厳密な12カラムグリッド、透明感のある3D文字、技術的な骨格と遊びの対比" },
-  { id: "spectral", name: "Spectral Field", image: "/design-collection/spectral-field.png", tag: "生成 / HUD / 実験", direction: "生成アートを主役にしたキャンバスと、計測器のような固定UIのレイヤー構造" },
-  { id: "yellow", name: "House of Yellow", image: "/design-collection/house-of-yellow.jpg", tag: "コラージュ / 動き / 熱量", direction: "淡い黄色のフレーム、映像コラージュ、回転ロゴと手描き要素による制作現場の熱量" },
-];
+const references = SAMPLE_REFERENCES;
+const legacyReferenceMap: Record<string,string> = { meoto:"kasane", indigo:"noon", haoqi:"polaris", spectral:"tide", yellow:"side-b" };
+function normalizeReferenceIds(ids: string[]) { return [...new Set(ids.map((id)=>legacyReferenceMap[id]||id))]; }
 
 function createPrompt(draft: Draft, customReferences: CustomReference[]) {
   const preset = DESIGN_PRESETS.find((item) => item.id === draft.presetId);
@@ -49,7 +46,7 @@ function createPrompt(draft: Draft, customReferences: CustomReference[]) {
   return `# Webサイト制作プロンプト
 
 ## ROLE
-あなたは、ブランド設計・情報設計・UI/UX・フロントエンド実装を一貫して担当できるシニアWebデザイナーです。見た目を模倣するのではなく、参考サイトから設計原則を抽出し、目的に合う独自のデザインへ翻訳してください。
+あなたは、ブランド設計・情報設計・UI/UX・フロントエンド実装を一貫して担当できるシニアWebデザイナーです。見た目を模倣するのではなく、オリジナル見本から設計原則を読み取り、目的に合う新しいデザインへ翻訳してください。
 
 ## PROJECT
 - プロジェクト名: ${draft.projectName || "未定"}
@@ -63,10 +60,10 @@ function createPrompt(draft: Draft, customReferences: CustomReference[]) {
 ${preset ? `- プリセット: ${preset.name}（${preset.japanese}）\n- コンセプト: ${preset.description}\n- 基本パレット: ${preset.palette.join(" / ")}` : "- プリセット指定なし。入力条件から独自のコンセプトを設計する。"}
 
 ## DESIGN REFERENCES
-以下はコピー元ではなく、設計思想を抽出するための参考です。
+以下はコピー元ではなく、設計思想を理解するために制作された架空ブランドの見本です。
 ${referenceLines.length ? referenceLines.join("\n") : "- 特定の参考なし。目的に合う独自のビジュアルシステムを提案する。"}
 
-複数の参考を混ぜる場合は、各要素をそのまま足し合わせず、共通するリズム・余白・視線誘導・情報密度を整理し、ひとつの一貫したデザインルールに統合してください。
+複数の見本を混ぜる場合は、各要素をそのまま足し合わせず、共通するリズム・余白・視線誘導・情報密度を整理し、ひとつの一貫したデザインルールに統合してください。
 
 ## DESIGN VOCABULARY
 採用するデザイン用語と、今回の実装での意味:
@@ -86,7 +83,7 @@ ${draft.sections || "目的達成に必要なセクション構成を提案す�
 - レイアウト: グリッド、最大幅、余白スケール、角丸、罫線のルールを定義する
 - 写真・図版: 必要な素材の内容、構図、トーン、アスペクト比を具体化する
 - 動き: 意味のある箇所だけに使い、prefers-reduced-motionにも対応する
-- 独自性: 参考サイト固有のロゴ、コピー、画像、装飾を複製しない
+- 独自性: 見本のブランド名、コピー、構成をそのまま流用せず、プロジェクト固有の表現へ作り直す
 
 ## INTERACTION & RESPONSIVE
 - モバイルファーストで、360px / 768px / 1280px以上を想定する
@@ -154,7 +151,7 @@ export function Workshop() {
     const selectedTerms = safeParse<string[]>(localStorage.getItem(DESIGN_TERMS_KEY), []);
     const pendingPresetId = localStorage.getItem(PENDING_PRESET_KEY);
     const pendingPreset = DESIGN_PRESETS.find((preset) => preset.id === pendingPresetId);
-    const restored = storedDraft?.draft ? { ...defaultDraft, ...storedDraft.draft, selectedTerms: selectedTerms.length ? selectedTerms : storedDraft.draft.selectedTerms || [] } : { ...defaultDraft, selectedTerms };
+    const restored = storedDraft?.draft ? { ...defaultDraft, ...storedDraft.draft, selectedReferences:normalizeReferenceIds(storedDraft.draft.selectedReferences||[]), selectedTerms: selectedTerms.length ? selectedTerms : storedDraft.draft.selectedTerms || [] } : { ...defaultDraft, selectedTerms };
     if (pendingPreset) {
       setDraft({ ...restored, projectName:"", presetId:pendingPreset.id, siteType:pendingPreset.siteType, purpose:pendingPreset.purpose, cta:pendingPreset.cta, tone:pendingPreset.tone, sections:pendingPreset.sections, selectedReferences:pendingPreset.referenceIds, selectedTerms:pendingPreset.termIds });
       setPrompt("");
@@ -265,11 +262,11 @@ export function Workshop() {
           <label className={styles.field}>追加条件・使いたい技術<textarea value={draft.notes} onChange={(event) => updateDraft("notes", event.target.value)} placeholder="例：Next.jsで実装、予約フォームを目立たせる、写真はあとで差し替え" rows={3} /></label>
 
           <div className={styles.sectionHead}><span>02</span><div><p>VISUAL REFERENCES / {draft.selectedReferences.length} SELECTED</p><h2>雰囲気を選ぶ</h2></div></div>
-          <p className={styles.sectionLead}>選んだデザインをコピーせず、余白・情報密度・視線誘導などの設計ルールだけをプロンプトに変換します。</p>
+          <p className={styles.sectionLead}>すべて架空ブランド用に制作した見本です。余白・情報密度・視線誘導などの設計ルールだけをプロンプトに変換します。</p>
           <div className={styles.references}>{references.map((reference) => {
             const selected = draft.selectedReferences.includes(reference.id);
             return <button type="button" key={reference.id} className={selected ? styles.referenceSelected : undefined} onClick={() => toggleReference(reference.id)} aria-pressed={selected}>
-              <span className={styles.thumb}><Image src={reference.image} alt="" fill sizes="180px" /></span><strong>{reference.name}</strong><small>{reference.tag}</small><i>{selected ? "✓" : "+"}</i>
+              <div className={styles.thumb}><SampleThumbnail sample={reference} compact/></div><strong>{reference.name}</strong><small>{reference.tag}</small><i>{selected ? "✓" : "+"}</i>
             </button>;
           })}</div>
 

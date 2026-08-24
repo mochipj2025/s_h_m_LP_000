@@ -9,6 +9,7 @@ export type DesignPreset = {
   category: string;
   description: string;
   visual: PresetVisual;
+  sampleId: string;
   siteType: PresetSiteType;
   tone: PresetTone;
   referenceIds: string[];
@@ -25,9 +26,9 @@ export const PENDING_PRESET_KEY = "design-foundry:pending-preset:v1";
 
 export const DESIGN_PRESETS: DesignPreset[] = [
   {
-    id:"quiet-japanese-brand", name:"Quiet Japanese Brand", japanese:"静謐な和ブランド", category:"BRAND / SHOP", visual:"quiet", siteType:"LP", tone:"静かで上質",
+    id:"quiet-japanese-brand", name:"Quiet Japanese Brand", japanese:"静謐な和ブランド", category:"BRAND / SHOP", visual:"quiet", sampleId:"kasane", siteType:"LP", tone:"静かで上質",
     description:"大きな写真、縦組み、明朝体と深い余白で、手仕事や文化の時間を伝える。",
-    referenceIds:["meoto"], termIds:["full-bleed","vertical-type","serif-sans-pairing","editorial-photo","accent-color","scroll-animation"],
+    referenceIds:["kasane"], termIds:["full-bleed","vertical-type","serif-sans-pairing","editorial-photo","accent-color","scroll-animation"],
     purpose:"ブランドの背景と商品の価値を丁寧に伝え、購入または来店につなげる", cta:"商品を見る",
     sections:"全画面ヒーロー、ブランドの物語、素材・製法、商品紹介、つくり手、利用風景、購入CTA",
     palette:["#2f332c","#eee9df","#b3261e"], imageDirection:"自然光、落ち着いた低彩度、手触りが伝わる近接写真。静かな映画のワンシーンのように統一する。",
@@ -38,9 +39,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"bold-editorial-studio", name:"Bold Editorial Studio", japanese:"大胆な編集スタジオ", category:"AGENCY / STUDIO", visual:"editorial", siteType:"SITE", tone:"大胆で先鋭的",
+    id:"bold-editorial-studio", name:"Bold Editorial Studio", japanese:"大胆な編集スタジオ", category:"AGENCY / STUDIO", visual:"editorial", sampleId:"noon", siteType:"SITE", tone:"大胆で先鋭的",
     description:"黒い画面、巨大な文字、映像とインデックスで作品を雑誌のように見せる。",
-    referenceIds:["indigo"], termIds:["oversized-type","monochrome","fullscreen-video","type-hierarchy","page-transition","reduced-motion"],
+    referenceIds:["noon"], termIds:["oversized-type","monochrome","fullscreen-video","type-hierarchy","page-transition","reduced-motion"],
     purpose:"スタジオの思想と代表作品を強く印象づけ、仕事の相談につなげる", cta:"プロジェクトを相談する",
     sections:"映像ヒーロー、ステートメント、代表プロジェクト、サービス、メンバー、受賞・掲載、問い合わせ",
     palette:["#050505","#f5f5f1","#dd5b42"], imageDirection:"ハイコントラスト、暗い背景、身体や素材の一部を大胆に切り取ったファッションエディトリアル。",
@@ -50,9 +51,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"luminous-tech-portfolio", name:"Luminous Tech Portfolio", japanese:"発光するテックポートフォリオ", category:"PORTFOLIO / TECH", visual:"luminous", siteType:"PORTFOLIO", tone:"大胆で先鋭的",
+    id:"luminous-tech-portfolio", name:"Luminous Tech Portfolio", japanese:"発光するテックポートフォリオ", category:"PORTFOLIO / TECH", visual:"luminous", sampleId:"polaris", siteType:"PORTFOLIO", tone:"大胆で先鋭的",
     description:"厳密なグリッドに透明な3Dと光を重ね、技術と遊びを両立する。",
-    referenceIds:["haoqi","spectral"], termIds:["twelve-column-grid","three-d-render","gradient-mesh","display-type","microinteraction","fluid-type"],
+    referenceIds:["polaris"], termIds:["twelve-column-grid","three-d-render","gradient-mesh","display-type","microinteraction","fluid-type"],
     purpose:"デザインとエンジニアリングの両方の能力を見せ、採用や案件相談につなげる", cta:"プロジェクトを見る",
     sections:"3Dヒーロー、自己紹介、スキル、選定プロジェクト、制作プロセス、実験、連絡先",
     palette:["#bdebf7","#101214","#27ec70"], imageDirection:"透明なガラス、屈折、青緑の光、未来的だが清潔な3D世界。UI文字は画像に含めない。",
@@ -62,9 +63,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"culture-collage-agency", name:"Culture Collage Agency", japanese:"カルチャーコラージュ", category:"AGENCY / CULTURE", visual:"collage", siteType:"SITE", tone:"親しみやすい",
+    id:"culture-collage-agency", name:"Culture Collage Agency", japanese:"カルチャーコラージュ", category:"AGENCY / CULTURE", visual:"collage", sampleId:"side-b", siteType:"SITE", tone:"親しみやすい",
     description:"写真、手描き線、動く文字を重ね、制作現場の速度と人間味を見せる。",
-    referenceIds:["yellow"], termIds:["collage","accent-color","kinetic-type","marquee","asymmetric-grid","grain-texture"],
+    referenceIds:["side-b"], termIds:["collage","accent-color","kinetic-type","marquee","asymmetric-grid","grain-texture"],
     purpose:"カルチャーに強い制作会社の個性と実績を伝え、共感する顧客を集める", cta:"一緒につくる",
     sections:"コラージュヒーロー、宣言、制作領域、ケーススタディ、カルチャー、チーム、問い合わせ",
     palette:["#f1eba0","#1c1d1b","#f45b47"], imageDirection:"ライブ会場、制作チーム、街の断片をフラッシュ撮影。切り抜き素材として使える明確な輪郭。",
@@ -74,9 +75,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"trusted-service-lp", name:"Trusted Service LP", japanese:"信頼型サービスLP", category:"SERVICE / LEAD", visual:"service", siteType:"LP", tone:"信頼感が高い",
+    id:"trusted-service-lp", name:"Trusted Service LP", japanese:"信頼型サービスLP", category:"SERVICE / LEAD", visual:"service", sampleId:"senro", siteType:"LP", tone:"信頼感が高い",
     description:"読みやすい情報階層、実績カード、固定CTAで相談まで迷わせない王道LP。",
-    referenceIds:[], termIds:["hero-section","sticky-cta","card-layout","high-contrast","accordion","type-hierarchy"],
+    referenceIds:["senro"], termIds:["hero-section","sticky-cta","card-layout","high-contrast","accordion","type-hierarchy"],
     purpose:"サービス内容と信頼性を明快に伝え、問い合わせや無料相談を増やす", cta:"無料相談を予約する",
     sections:"価値が伝わるヒーロー、悩み、解決方法、3つの特徴、実績、導入の流れ、お客様の声、FAQ、相談CTA",
     palette:["#123b34","#f4f2e9","#e36b36"], imageDirection:"信頼できる専門家と顧客の自然な対話。明るい室内、誠実で現実的、過度なストックフォト感を避ける。",
@@ -86,9 +87,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"bento-product-launch", name:"Bento Product Launch", japanese:"Bento型プロダクト紹介", category:"SAAS / PRODUCT", visual:"bento", siteType:"LP", tone:"親しみやすい",
+    id:"bento-product-launch", name:"Bento Product Launch", japanese:"Bento型プロダクト紹介", category:"SAAS / PRODUCT", visual:"bento", sampleId:"pico", siteType:"LP", tone:"親しみやすい",
     description:"機能を大小のカードへ整理し、複雑なプロダクトを楽しく短時間で理解させる。",
-    referenceIds:["haoqi"], termIds:["bento-grid","gradient-mesh","microinteraction","progressive-disclosure","sticky-cta","glassmorphism"],
+    referenceIds:["pico"], termIds:["bento-grid","gradient-mesh","microinteraction","progressive-disclosure","sticky-cta","glassmorphism"],
     purpose:"新しいデジタルプロダクトの価値と機能をわかりやすく伝え、登録を増やす", cta:"無料で試す",
     sections:"プロダクトヒーロー、利用結果、Bento機能一覧、利用シーン、連携、料金、FAQ、登録CTA",
     palette:["#f6f5ef","#161918","#7c5cff"], imageDirection:"製品UIは実装で表現し、背景用に柔らかい3D形状とグラデーション素材を生成する。",
@@ -98,9 +99,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"editorial-portfolio", name:"Editorial Portfolio", japanese:"編集的ポートフォリオ", category:"CREATOR / PORTFOLIO", visual:"magazine", siteType:"PORTFOLIO", tone:"静かで上質",
+    id:"editorial-portfolio", name:"Editorial Portfolio", japanese:"編集的ポートフォリオ", category:"CREATOR / PORTFOLIO", visual:"magazine", sampleId:"form-archive", siteType:"PORTFOLIO", tone:"静かで上質",
     description:"非対称グリッド、作品写真、番号とキャプションで読み物のように実績を見せる。",
-    referenceIds:["meoto","indigo"], termIds:["asymmetric-grid","serif-sans-pairing","masonry","editorial-photo","monospace-accent","full-bleed"],
+    referenceIds:["form-archive"], termIds:["asymmetric-grid","serif-sans-pairing","masonry","editorial-photo","monospace-accent","full-bleed"],
     purpose:"作品の背景と制作意図まで伝え、指名の仕事や展示の相談につなげる", cta:"作品について問い合わせる",
     sections:"短い宣言、作品インデックス、選定作品、各作品の背景、プロフィール、掲載・展示、連絡先",
     palette:["#e9e6dc","#20211f","#a14632"], imageDirection:"作品と制作空間を自然光で撮影。余白を取りやすい構図と、細部の接写を組み合わせる。",
@@ -110,9 +111,9 @@ export const DESIGN_PRESETS: DesignPreset[] = [
     ],
   },
   {
-    id:"immersive-story", name:"Immersive Story", japanese:"没入型ストーリー", category:"EXPERIENCE / STORY", visual:"immersive", siteType:"SITE", tone:"大胆で先鋭的",
+    id:"immersive-story", name:"Immersive Story", japanese:"没入型ストーリー", category:"EXPERIENCE / STORY", visual:"immersive", sampleId:"tide", siteType:"SITE", tone:"大胆で先鋭的",
     description:"スクロールで場面が進み、映像・生成表現・固定テキストが一つの物語をつくる。",
-    referenceIds:["spectral","indigo"], termIds:["scrollytelling","fullscreen-video","parallax","sticky-section","generative-art","reduced-motion"],
+    referenceIds:["tide"], termIds:["scrollytelling","fullscreen-video","parallax","sticky-section","generative-art","reduced-motion"],
     purpose:"一つのテーマやプロジェクトを没入体験として伝え、記憶に残す", cta:"物語を体験する",
     sections:"導入シーン、背景、3つの章、データまたは証言、クライマックス、余韻、関連情報",
     palette:["#05080d","#0d78bb","#efb65b"], imageDirection:"暗い空間に青い光、粒子、流体の抽象表現。各章で形が進化し、同じ世界観を維持する。",
