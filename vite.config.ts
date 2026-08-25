@@ -20,7 +20,7 @@ export default defineConfig(async () => {
           main: "./worker/index.ts",
           compatibility_date: "2026-08-22",
           compatibility_flags: ["nodejs_compat"],
-          assets: { binding: "ASSETS", run_worker_first: true },
+          assets: { binding: "ASSETS", run_worker_first: ["/"] },
           observability: { enabled: true, head_sampling_rate: 1 },
         },
       }),
