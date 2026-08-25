@@ -1,3 +1,5 @@
+import Diagnostics from "./Diagnostics";
+
 const capabilities = [
   {
     number: "01",
@@ -53,7 +55,10 @@ const experiments = [
 export default function Home() {
   return (
     <main>
-      <header className="site-header shell">
+      <div className="future-stage">
+        <div className="future-aurora future-aurora-one" aria-hidden="true" />
+        <div className="future-aurora future-aurora-two" aria-hidden="true" />
+        <header className="site-header shell">
         <a className="brand" href="#top" aria-label="ページ上部へ">
           <span className="brand-mark" aria-hidden="true">
             <i />
@@ -66,33 +71,33 @@ export default function Home() {
           </span>
         </a>
         <nav aria-label="メインナビゲーション">
-          <a href="#services">できること</a>
+          <a href="#diagnostics">診断する</a>
           <a href="#approach">進め方</a>
-          <a href="#experiments">現在の実験</a>
+          <a href="#services">できること</a>
           <a className="nav-cta" href="#contact">相談する</a>
         </nav>
-      </header>
+        </header>
 
-      <section className="hero shell" id="top">
+        <section className="hero shell" id="top">
         <div className="hero-copy">
           <p className="eyebrow">STRATEGY × PROTOTYPE × GROWTH</p>
-          <p className="hero-kicker">考える。つくる。売る。</p>
+          <p className="hero-kicker">作れる。発信できる。その次へ。</p>
           <h1>
             <span className="hero-line hero-line-first">まだ、</span>
             <span className="hero-line hero-line-context">言葉になっていない課題を</span>
             <span className="hero-line hero-line-impact">事業にする。</span>
           </h1>
           <p className="hero-description">
-            経営の判断軸、AIによる試作、発信と販売。
+            AIで画像や文章は作れる。SNSでも発信できる。
             <br />
-            アイデアを相談で終わらせず、動く形に変える事業チームです。
+            あなたの経験と得意を、売れる商品と届ける仕組みに変えます。
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#contact">
-              事業の相談をする <span aria-hidden="true">↗</span>
+            <a className="button button-primary" href="#diagnostics">
+              売れるものを一緒に見つける <span aria-hidden="true">↗</span>
             </a>
-            <a className="button button-secondary" href="#approach">
-              私たちの考え方
+            <a className="button button-secondary" href="#diagnostics">
+              今どこで止まってる？
             </a>
           </div>
           <dl className="hero-notes">
@@ -108,15 +113,43 @@ export default function Home() {
         </div>
 
         <div className="hero-system" aria-label="考える、創る、届けるを一つの事業につなぐ">
-          <p className="system-caption">DIFFERENT SKILLS,<br />ONE BUSINESS.</p>
+          <p className="system-caption">YOUR SKILLS,<br />ONE BUSINESS.</p>
           <div className="system-orbit">
+            <span className="orbit-ring orbit-ring-one" aria-hidden="true" />
+            <span className="orbit-ring orbit-ring-two" aria-hidden="true" />
             <div className="orbit orbit-think"><span>考</span><small>経営設計</small></div>
             <div className="orbit orbit-create"><span>創</span><small>試作・AI</small></div>
             <div className="orbit orbit-deliver"><span>届</span><small>販売・関係</small></div>
+            <div className="orbit-core"><small>ONE</small><strong>事業</strong><span>動く形へ</span></div>
           </div>
           <p className="system-foot">3人の個性ではなく、<br />3つの機能でひとつの事業を動かす。</p>
         </div>
+        </section>
+      </div>
+
+      <section className="stuck section shell" aria-labelledby="stuck-title">
+        <div className="stuck-intro">
+          <p className="eyebrow">WHERE ARE YOU NOW?</p>
+          <h2 id="stuck-title">「作れる」の先で、<br />止まっていませんか？</h2>
+          <p>足りないのは、才能でも生成スキルでもありません。<br />「誰に、何を、どう届けるか」という出口の設計です。</p>
+        </div>
+        <div className="stuck-paths">
+          <article>
+            <span>CREATE</span>
+            <h3>作れるけれど、<br />売るものがない。</h3>
+            <p>AIやCanvaで制作できる。セラー登録もできる。でも、何を商品として並べればよいか決まらない。</p>
+          </article>
+          <div className="path-merge" aria-hidden="true"><i /><strong>出口</strong><i /></div>
+          <article>
+            <span>SHARE</span>
+            <h3>発信できるけれど、<br />出口がない。</h3>
+            <p>SNSで知識や経験を発信している。でも、商品や売上へどうつなげればよいか分からない。</p>
+          </article>
+        </div>
+        <p className="stuck-answer">違う悩みに見えて、必要なのは同じ。<strong>あなたの「できる」を、買われる形にすること。</strong></p>
       </section>
+
+      <Diagnostics />
 
       <section className="services section shell" id="services">
         <div className="section-heading">
@@ -210,9 +243,9 @@ export default function Home() {
       <section className="contact section" id="contact">
         <div className="shell contact-inner">
           <p className="eyebrow">START A CONVERSATION</p>
-          <h2>まだ整理できていない話から、<br />聞かせてください。</h2>
-          <p>相談窓口は現在準備中です。公開時にフォームまたは予約ページへ接続します。</p>
-          <span className="button button-disabled" aria-disabled="true">相談受付 — COMING SOON</span>
+          <h2>まだ商品が決まっていなくても、<br />大丈夫です。</h2>
+          <p>今ある経験、制作物、発信の中から、最初の商品になる種を一緒に見つけます。</p>
+          <span className="button button-disabled" aria-disabled="true">整理できていない話を相談する — COMING SOON</span>
         </div>
       </section>
 
